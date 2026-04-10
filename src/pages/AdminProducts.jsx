@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { getProducts, createProduct, updateProduct, deleteProduct } from '../services/productService'
 
 const categorias = ['Corpiños', 'Bombachas', 'Conjuntos', 'Pijamas', 'Bodys', 'Otros']
-const formInicial = { name: '', price: '', description: '', image: '', category: '' }
+const formInicial = { name: '', price: '', description: '', category: '', imageUrl: '' }
 
 const label = { fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase', color: '#6b7a7a' }
 const th = { padding: '14px 16px', textAlign: 'left', fontSize: '11px', letterSpacing: '2px', textTransform: 'uppercase' }
@@ -11,6 +11,7 @@ const td = { padding: '14px 16px', borderBottom: '1px solid #eef0f0' }
 function AdminProducts() {
   const [products, setProducts] = useState([])
   const [form, setForm] = useState(formInicial)
+  const [imageFile, setImageFile] = useState(null)
   const [errors, setErrors] = useState({})
   const [editId, setEditId] = useState(null)
   const [mensaje, setMensaje] = useState('')
@@ -19,7 +20,7 @@ function AdminProducts() {
 
   const cargarProductos = async () => {
     const data = await getProducts()
-    setProducts(data)
+    setProducts(Array.isArray(data) ? data : [])
   }
 
   const handleChange = (e) => {
@@ -27,14 +28,17 @@ function AdminProducts() {
     setErrors({ ...errors, [e.target.name]: '' })
   }
 
+  const handleFileChange = (e) => {
+    setImageFile(e.target.files[0])
+  }
+
   const validar = () => {
     const err = {}
-    if (!form.name.trim())        err.name        = 'Obligatorio'
-    if (!form.price)              err.price       = 'Obligatorio'
-    else if (isNaN(form.price))   err.price       = 'Debe ser un número'
+    if (!form.name.trim()) err.name = 'Obligatorio'
+    if (!form.price) err.price = 'Obligatorio'
+    else if (isNaN(form.price)) err.price = 'Debe ser un número'
     if (!form.description.trim()) err.description = 'Obligatorio'
-    if (!form.image.trim())       err.image       = 'Obligatorio'
-    if (!form.category)           err.category    = 'Seleccioná una categoría'
+    if (!form.category) err.category = 'Seleccioná una categoría'
     return err
   }
 
@@ -42,17 +46,30 @@ function AdminProducts() {
     e.preventDefault()
     const erroresEncontrados = validar()
     if (Object.keys(erroresEncontrados).length > 0) { setErrors(erroresEncontrados); return }
-    const producto = { ...form, price: Number(form.price), createdAt: new Date().toISOString() }
+
+    const formData = new FormData()
+    formData.append('name', form.name)
+    formData.append('price', form.price)
+    formData.append('description', form.description)
+    formData.append('category', form.category)
+    if (imageFile) formData.append('image', imageFile)
+    if (form.imageUrl) formData.append('imageUrl', form.imageUrl)
+
     try {
-      if (editId) { await updateProduct(editId, producto); setMensaje('✅ Producto actualizado!') }
-      else { await createProduct(producto); setMensaje('✅ Producto creado!') }
-      setForm(formInicial); setEditId(null); cargarProductos()
+      if (editId) {
+        await updateProduct(editId, formData)
+        setMensaje('✅ Producto actualizado!')
+      } else {
+        await createProduct(formData)
+        setMensaje('✅ Producto creado!')
+      }
+      setForm(formInicial); setEditId(null); setImageFile(null); cargarProductos()
     } catch { setMensaje('❌ Error en la operación') }
   }
 
   const handleEdit = (p) => {
-    setForm({ name: p.name, price: p.price, description: p.description, image: p.image, category: p.category })
-    setEditId(p.id); setMensaje(''); window.scrollTo(0, 0)
+    setForm({ name: p.name, price: p.price, description: p.description, category: p.category })
+    setEditId(p._id); setMensaje(''); window.scrollTo(0, 0)
   }
 
   const handleDelete = async (id) => {
@@ -78,7 +95,7 @@ function AdminProducts() {
       {/* Formulario */}
       <div style={{ background: 'white', borderRadius: '4px', padding: '32px', marginBottom: '40px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}>
         <h2 style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '24px', fontWeight: '400', marginBottom: '24px' }}>
-          {editId ? '✏️ Editar producto' : ' Nuevo producto'}
+          {editId ? '✏️ Editar producto' : 'Nuevo producto'}
         </h2>
         <form onSubmit={handleSubmit}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
@@ -93,9 +110,13 @@ function AdminProducts() {
               {errors.price && <span style={{ color: '#c0392b', fontSize: '12px' }}>{errors.price}</span>}
             </div>
             <div>
-              <label style={label}>Imagen (URL)</label>
-              <input name="image" value={form.image} onChange={handleChange} placeholder="https://..." style={inputStyle('image')} />
-              {errors.image && <span style={{ color: '#c0392b', fontSize: '12px' }}>{errors.image}</span>}
+              <label style={label}>Imagen</label>
+              <input type="file" accept="image/*" onChange={handleFileChange} style={{ ...inputStyle('image'), padding: '8px' }} />
+            </div>
+            <div>
+              <label style={label}>O URL de imagen</label>
+              <input name="imageUrl" value={form.imageUrl} onChange={handleChange}
+                placeholder="https://..." style={inputStyle('imageUrl')} />
             </div>
             <div>
               <label style={label}>Categoría</label>
@@ -144,11 +165,13 @@ function AdminProducts() {
           </thead>
           <tbody>
             {products.map(product => (
-              <tr key={product.id} style={{ transition: 'background 0.15s' }}
+              <tr key={product._id} style={{ transition: 'background 0.15s' }}
                 onMouseEnter={e => e.currentTarget.style.background = '#f4f6f7'}
                 onMouseLeave={e => e.currentTarget.style.background = 'white'}>
                 <td style={td}>
-                  <img src={product.image} alt={product.name}
+                  <img
+                    src={product.image?.startsWith('http') ? product.image : product.image ? `http://localhost:3000/uploads/products/${product.image}` : 'https://via.placeholder.com/56'}
+                    alt={product.name}
                     style={{ width: '56px', height: '56px', objectFit: 'cover', borderRadius: '2px' }} />
                 </td>
                 <td style={{ ...td, fontWeight: '500' }}>{product.name}</td>
@@ -159,7 +182,7 @@ function AdminProducts() {
                     marginRight: '8px', padding: '7px 14px', background: '#3d4f4f', color: 'white',
                     border: 'none', borderRadius: '2px', cursor: 'pointer', fontSize: '11px', letterSpacing: '1px'
                   }}>✏️ Editar</button>
-                  <button onClick={() => handleDelete(product.id)} style={{
+                  <button onClick={() => handleDelete(product._id)} style={{
                     padding: '7px 14px', background: '#7a8a8a', color: 'white',
                     border: 'none', borderRadius: '2px', cursor: 'pointer', fontSize: '11px', letterSpacing: '1px'
                   }}>🗑️ Eliminar</button>

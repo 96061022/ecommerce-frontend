@@ -17,7 +17,7 @@ function AdminUsers() {
 
   const cargarUsuarios = async () => {
     const data = await getUsers()
-    setUsers(data)
+    setUsers(Array.isArray(data) ? data : [])
   }
 
   const handleChange = (e) => {
@@ -47,7 +47,7 @@ function AdminUsers() {
 
   const handleEdit = (user) => {
     setForm({ name: user.name, email: user.email, password: user.password })
-    setEditId(user.id); setMensaje(''); window.scrollTo(0, 0)
+    setEditId(user._id); setMensaje(''); window.scrollTo(0, 0)
   }
 
   const handleDelete = async (id) => {
@@ -122,7 +122,7 @@ function AdminUsers() {
           </thead>
           <tbody>
             {users.map(user => (
-              <tr key={user.id}
+              <tr key={user._id}
                 onMouseEnter={e => e.currentTarget.style.background = '#f4f6f7'}
                 onMouseLeave={e => e.currentTarget.style.background = 'white'}>
                 <td style={{ ...td, fontWeight: '500' }}>{user.name}</td>
@@ -132,7 +132,7 @@ function AdminUsers() {
                     marginRight: '8px', padding: '7px 14px', background: '#3d4f4f', color: 'white',
                     border: 'none', borderRadius: '2px', cursor: 'pointer', fontSize: '11px', letterSpacing: '1px'
                   }}>✏️ Editar</button>
-                  <button onClick={() => handleDelete(user.id)} style={{
+                  <button onClick={() => handleDelete(user._id)} style={{
                     padding: '7px 14px', background: '#7a8a8a', color: 'white',
                     border: 'none', borderRadius: '2px', cursor: 'pointer', fontSize: '11px', letterSpacing: '1px'
                   }}>🗑️ Eliminar</button>

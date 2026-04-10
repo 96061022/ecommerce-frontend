@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getProducts } from '../services/productService'
+import { useOrder } from '../context/OrderContext'
 
 function Home() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
+  const { addItemToCart } = useOrder()
 
   useEffect(() => {
     getProducts().then(data => {
@@ -92,7 +94,7 @@ function Home() {
           margin: '0 auto'
         }}>
           {products.map(product => (
-            <div key={product.id} style={{
+            <div key={product._id} style={{
               background: 'white',
               borderRadius: '4px',
               overflow: 'hidden',
@@ -109,7 +111,7 @@ function Home() {
               }}
             >
               <img
-                src={product.image}
+                src={product.image?.startsWith('http') ? product.image : product.image ? `http://localhost:3000/uploads/products/${product.image}` : 'https://via.placeholder.com/220'}
                 alt={product.name}
                 style={{ width: '100%', height: '220px', objectFit: 'cover' }}
               />
@@ -129,7 +131,7 @@ function Home() {
                 </p>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
-                    onClick={() => navigate(`/products/${product.id}`)}
+                    onClick={() => navigate(`/products/${product._id}`)}
                     style={{
                       flex: 1, padding: '10px', background: '#1a1e1e', color: 'white',
                       border: 'none', borderRadius: '2px', cursor: 'pointer',

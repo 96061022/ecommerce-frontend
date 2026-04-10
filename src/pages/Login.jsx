@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { loginUser } from '../services/userService'
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
@@ -18,16 +19,25 @@ function Login() {
     return err
   }
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    const erroresEncontrados = validar()
-    if (Object.keys(erroresEncontrados).length > 0) {
-      setErrors(erroresEncontrados)
-      return
-    }
-    console.log('Datos del login:', form)
-    setMensaje('✅ Bienvenida de nuevo!')
+  const handleSubmit = async (e) => {
+  e.preventDefault()
+  const erroresEncontrados = validar()
+  if (Object.keys(erroresEncontrados).length > 0) {
+    setErrors(erroresEncontrados)
+    return
   }
+
+  const data = await loginUser(form.email, form.password)
+
+  if (data.token) {
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    setMensaje(' Bienvenida de nuevo!')
+    window.location.href = '/'
+  } else {
+    setMensaje('X ' + (data.message || 'Error al iniciar sesión'))
+  }
+}
 
   const inputStyle = (field) => ({
     display: 'block', width: '100%', padding: '12px 16px',

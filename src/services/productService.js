@@ -1,39 +1,40 @@
-const BASE_URL = 'https://69ae1d25c8b37f49983487b8.mockapi.io/products'
-
+const BASE_URL = 'http://localhost:3000/api'
 
 export const getProducts = async () => {
-  const response = await fetch(BASE_URL)
+  const response = await fetch(`${BASE_URL}/products`)
   return response.json()
 }
-
 
 export const getProductById = async (id) => {
-  const response = await fetch(`${BASE_URL}/${id}`)
+  const response = await fetch(`${BASE_URL}/products/${id}`)
   return response.json()
 }
 
-
-export const createProduct = async (product) => {
-  const response = await fetch(BASE_URL, {
+export const createProduct = async (formData) => {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/products`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(product)
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: formData
   })
   return response.json()
 }
 
-export const updateProduct = async (id, product) => {
-  const response = await fetch(`${BASE_URL}/${id}`, {
+export const updateProduct = async (id, formData) => {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/products/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(product)
+    headers: { 'Authorization': `Bearer ${token}` },
+    body: formData
   })
   return response.json()
 }
 
 export const deleteProduct = async (id) => {
-  const response = await fetch(`${BASE_URL}/${id}`, {
-    method: 'DELETE'
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/products/${id}`, {
+    method: 'DELETE',
+    headers: { 'Authorization': `Bearer ${token}` }
   })
   return response.json()
 }

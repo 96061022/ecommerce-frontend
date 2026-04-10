@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getProducts } from '../services/productService'
+import { useOrder } from '../context/OrderContext'
 
 const categorias = ['Todas', 'Corpiños', 'Bombachas', 'Conjuntos', 'Pijamas', 'Bodys', 'Otros']
 
@@ -11,6 +12,7 @@ function Products() {
   const [categoria, setCategoria] = useState('Todas')
   const [busqueda, setBusqueda] = useState('')
   const navigate = useNavigate()
+  const { addItemToCart } = useOrder()
 
   useEffect(() => {
     getProducts().then(data => {
@@ -106,7 +108,7 @@ function Products() {
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'
                 }}
               >
-                <img src={product.image} alt={product.name}
+                <img src={product.image?.startsWith('http') ? product.image : product.image ? `http://localhost:3000/uploads/products/${product.image}` : 'https://via.placeholder.com/220'}
                   style={{ width: '100%', height: '220px', objectFit: 'cover' }} />
                 <div style={{ padding: '18px' }}>
                   <span style={{
@@ -126,7 +128,7 @@ function Products() {
                       border: 'none', borderRadius: '2px', cursor: 'pointer',
                       fontSize: '11px', letterSpacing: '1px', textTransform: 'uppercase'
                     }}>Ver detalle</button>
-                    <button style={{
+                    <button onClick={() => addItemToCart(product)} style={{
                       flex: 1, padding: '10px', background: '#8aaab8', color: '#1a1e1e',
                       border: 'none', borderRadius: '2px', cursor: 'pointer',
                       fontSize: '11px', letterSpacing: '1px', textTransform: 'uppercase', fontWeight: '700'

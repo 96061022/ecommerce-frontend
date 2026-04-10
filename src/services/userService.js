@@ -1,12 +1,24 @@
-const BASE_URL = 'https://69ae1d25c8b37f49983487b8.mockapi.io/users'
+const BASE_URL = 'http://localhost:3000/api'
+
+export const loginUser = async (email, password) => {
+  const response = await fetch(`${BASE_URL}/users/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  })
+  return response.json()
+}
 
 export const getUsers = async () => {
-  const response = await fetch(BASE_URL)
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/users`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  })
   return response.json()
 }
 
 export const createUser = async (user) => {
-  const response = await fetch(BASE_URL, {
+  const response = await fetch(`${BASE_URL}/users`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(user)
@@ -15,17 +27,20 @@ export const createUser = async (user) => {
 }
 
 export const updateUser = async (id, user) => {
-  const response = await fetch(`${BASE_URL}/${id}`, {
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/users/${id}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(user)
   })
   return response.json()
 }
 
 export const deleteUser = async (id) => {
-  const response = await fetch(`${BASE_URL}/${id}`, {
-    method: 'DELETE'
+  const token = localStorage.getItem('token')
+  const response = await fetch(`${BASE_URL}/users/${id}`, {
+    method: 'DELETE',
+    headers: { 'Authorization': `Bearer ${token}` }
   })
   return response.json()
 }
